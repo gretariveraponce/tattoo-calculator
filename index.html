@@ -6,8 +6,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=New+Rocker&display=swap">
 <style>
 /* Lámina flash: rosa, amarillo, rojo y tinta. La misma daga dibujada en cada estilo. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1020);--ink:light-dark(#1c1026,#fbeff2);--soft:light-dark(#65566e,#c3b2c8);--line:light-dark(#d9cbdc,#4d3b56);--stage:light-dark(#ff9fb2,#8f2c4c);--card:light-dark(#fff1f3,#2a1b32);--yel:#ffe14d;--dark:#1c1026}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#1c1026;--soft:#65566e;--line:#d9cbdc;--stage:#ff9fb2;--card:#fff1f3;--h:#1c1026;--yel:#ffe14d;--dark:#1c1026}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1020;--ink:#fbeff2;--soft:#c3b2c8;--line:#4d3b56;--stage:#8f2c4c;--card:#2a1b32;--h:#fff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1a1020;--ink:#fbeff2;--soft:#c3b2c8;--line:#4d3b56;--stage:#8f2c4c;--card:#2a1b32;--h:#fff;color-scheme:dark}
 html{scroll-padding-bottom:130px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
@@ -19,19 +20,20 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-main{display:grid}
+main{display:block}
 .stage{background:var(--stage);padding:20px 16px 0;display:flex;flex-direction:column}
-.stage h1{font-size:clamp(32px,4.6vw,52px);color:light-dark(#1c1026,#fff)}
+.stage h1{font-size:clamp(32px,4.6vw,52px);color:var(--h)}
 .top{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
 .top .btn{padding:6px 14px}.top .plain{background:#fff}
-#body{display:block;width:100%;height:440px;margin-top:10px}
+#body{display:block;width:100%;height:440px;max-height:58vh;margin-top:10px}
 #body .z{fill:#fff1e6;stroke:#1c1026;stroke-width:2.5;cursor:pointer;transition:fill .15s}
 #body .z:hover{fill:#fff6bd}#body .z.on{fill:var(--yel)}
 #body .n{fill:#fff1e6;stroke:#1c1026;stroke-width:2.5}#body .s{fill:#1c1026}
 #tat{pointer-events:none}#tat g{transition:transform .2s}
-@media(min-width:680px){main{grid-template-columns:minmax(0,.82fr) minmax(0,1fr)}
-.stage{position:sticky;top:0;height:100vh;height:100dvh;padding:24px max(20px,2.5vw) 0}#body{flex:1;height:auto;min-height:0}}
+@media(min-width:680px){main{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr)}
+.stage{position:sticky;top:0;height:100vh;height:100dvh;padding:24px max(20px,2.5vw) 0}#body{flex:1;height:auto;max-height:none;min-height:0}}
 </style>
+<p id="err" hidden style="margin:0;padding:12px 16px;background:#ffe14d;color:#1c1026"></p>
 <main>
 <section class="stage">
 <h1>¿Cuánto cuesta tu tattoo?</h1>
@@ -39,13 +41,13 @@ main{display:grid}
 <svg id="body" viewBox="20 8 260 580" role="img" aria-label="Cuerpo con el tatuaje en la zona elegida"></svg>
 </section>
 <style>
-.side{display:flex;flex-direction:column;min-height:100vh}
+.side{display:contents}@media(min-width:680px){.side{display:flex;flex-direction:column;min-height:100vh}}
 #form{padding:24px max(16px,2.5vw);flex:1;max-width:760px}
 fieldset{border:0;margin:0 0 28px;padding:0}
 legend,.lg{font-weight:700;font-size:18px;padding:0;margin-bottom:10px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opts label{position:relative;cursor:pointer}
-.opts input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.opts input{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
 .opts span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 15px;border:2px solid var(--line);border-radius:99px;font-weight:600}
 .opts label:hover span{border-color:var(--ink)}
 .opts :checked+span{background:var(--yel);color:var(--dark);border-color:var(--dark)}
@@ -57,7 +59,7 @@ legend,.lg{font-weight:700;font-size:18px;padding:0;margin-bottom:10px}
 output{font-size:36px}.hint{color:var(--soft);margin:0}
 #cm{width:100%;height:44px;margin:0;accent-color:#e4221b;cursor:pointer}
 .bub{background:var(--card);border-radius:18px 18px 18px 4px;padding:14px 16px;margin:0;max-width:62ch}
-.bar{position:sticky;bottom:0;background:var(--dark);color:#fff;padding:14px max(16px,2.5vw);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.bar{position:-webkit-sticky;position:sticky;bottom:0;z-index:2;background:var(--dark);color:#fff;padding:14px max(16px,2.5vw);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
 .big{font-size:clamp(30px,4.6vw,46px);color:var(--yel);white-space:nowrap}
 .ses{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-weight:600}
 .ses i{width:11px;height:11px;border-radius:50%;border:2px solid var(--yel)}.ses i.f{background:var(--yel)}.ses b{margin-right:4px}
@@ -90,7 +92,11 @@ dialog h2{font-size:34px}
 <div id="rates"></div>
 <div class="acts"><button class="btn" id="close">Listo</button><button class="btn g" id="reset">Restaurar valores iniciales</button></div></dialog>
 <script>
-{
+// Si algo falla, se ve en pantalla en vez de quedar en blanco
+window.onerror=function(m,u,l){var e=document.getElementById('err');e.hidden=false;e.textContent='La calculadora no pudo cargar en este navegador. Detalle: '+m+' (línea '+l+')'};
+</script>
+<script>
+(function(){
 // ===== TARIFAS =====
 const BASE={
  general:{'Tarifa por hora (S/)':150,'Precio mínimo (S/)':120,'Margen del rango (%)':15,'Horas por sesión':4,'A color (×)':1.25},
@@ -154,8 +160,8 @@ function cuerpo(){
 }
 
 let T=copia();const S={zona:'Antebrazo',cm:14,estilo:'Tradicional',color:'Sí',atras:false};
-try{const g=JSON.parse(localStorage.getItem(KEY));if(g)for(const k in T)for(const n in T[k])if(Number.isFinite(g[k]?.[n]))T[k][n]=g[k][n]}catch{}
-const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(T))}catch{}};
+try{const g=JSON.parse(localStorage.getItem(KEY));if(g)for(const k in T)for(const n in T[k])if(g[k]&&Number.isFinite(g[k][n]))T[k][n]=g[k][n]}catch(e){}
+const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(T))}catch(e){}};
 const num=n=>String(n).replace(/\B(?=(\d{3})+$)/g,',');
 
 function pinta(){
@@ -186,18 +192,18 @@ $('form').addEventListener('change',e=>{const t=e.target;if(t.name==='zona')zona
 $('cm').addEventListener('input',e=>{S.cm=+e.target.value;pinta()});
 $('body').addEventListener('click',e=>{const z=e.target.closest('[data-z]');if(z)zona(z.dataset.z)});
 $('flip').addEventListener('click',()=>{S.atras=!S.atras;pinta()});
-$('open').addEventListener('click',()=>{tarifas();$('dlg').showModal()});
-$('close').addEventListener('click',()=>$('dlg').close());
+$('open').addEventListener('click',()=>{tarifas();const d=$('dlg');d.showModal?d.showModal():d.setAttribute('open','')});
+$('close').addEventListener('click',()=>{const d=$('dlg');d.close?d.close():d.removeAttribute('open')});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg')){const r=$('dlg').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dlg').close()}});
 $('rates').addEventListener('input',e=>{const i=e.target;if(!i.validity.valid)return;T[i.dataset.k][i.dataset.n]=i.valueAsNumber;guardar();pinta()});
 $('reset').addEventListener('click',()=>{T=copia();guardar();tarifas();pinta()});
 let tm;$('copy').addEventListener('click',async()=>{const b=$('copy');
- try{await navigator.clipboard.writeText($('txt').textContent);b.textContent='¡Copiado!'}catch{getSelection().selectAllChildren($('txt'));b.textContent='Seleccionado: cópialo'}
+ try{await navigator.clipboard.writeText($('txt').textContent);b.textContent='¡Copiado!'}catch(e){getSelection().selectAllChildren($('txt'));b.textContent='Seleccionado: cópialo'}
  clearTimeout(tm);tm=setTimeout(()=>b.textContent='Copiar respuesta',2000)});
-const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({v2:S}));
-const inicio=d=>{if(d?.v2)Object.assign(S,d.v2);pinta()};
-hot?.ready?hot.ready(inicio):inicio(hot?.data);
-}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({v2:S}));
+const inicio=d=>{if(d&&d.v2)Object.assign(S,d.v2);pinta()};
+if(hot&&hot.ready)hot.ready(inicio);else inicio(hot&&hot.data);
+})();
 </script>
 </body></html>
