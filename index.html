@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Calculadora de tatuajes</title>
+<meta name="claude:search" content="Calculadora de precio orientativo para un estudio de tatuajes. Se toca la zona en un cuerpo dibujado, se ajusta el tamaño en centímetros y se elige estilo y color; el tatuaje se ve sobre el cuerpo. Muestra rango de precio, sesiones y una respuesta para copiar. Tarifas editables. Rosa, amarillo y tinta, aire de lámina flash. Cotizador, presupuesto de tattoo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=New+Rocker&display=swap">
+<style>
+/* Lámina flash: rosa, amarillo, rojo y tinta. La misma daga dibujada en cada estilo. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1020);--ink:light-dark(#1c1026,#fbeff2);--soft:light-dark(#65566e,#c3b2c8);--line:light-dark(#d9cbdc,#4d3b56);--stage:light-dark(#ff9fb2,#8f2c4c);--card:light-dark(#fff1f3,#2a1b32);--yel:#ffe14d;--dark:#1c1026}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html{scroll-padding-bottom:130px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,.big,output{font-family:"New Rocker",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #e4221b;outline-offset:2px}
+.btn{min-height:44px;padding:8px 18px;border:2px solid var(--dark);border-radius:99px;background:var(--yel);color:var(--dark);font-weight:700}
+.btn:active{transform:translateY(1px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{display:grid}
+.stage{background:var(--stage);padding:20px 16px 0;display:flex;flex-direction:column}
+.stage h1{font-size:clamp(32px,4.6vw,52px);color:light-dark(#1c1026,#fff)}
+.top{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.top .btn{padding:6px 14px}.top .plain{background:#fff}
+#body{display:block;width:100%;height:440px;margin-top:10px}
+#body .z{fill:#fff1e6;stroke:#1c1026;stroke-width:2.5;cursor:pointer;transition:fill .15s}
+#body .z:hover{fill:#fff6bd}#body .z.on{fill:var(--yel)}
+#body .n{fill:#fff1e6;stroke:#1c1026;stroke-width:2.5}#body .s{fill:#1c1026}
+#tat{pointer-events:none}#tat g{transition:transform .2s}
+@media(min-width:680px){main{grid-template-columns:minmax(0,.82fr) minmax(0,1fr)}
+.stage{position:sticky;top:0;height:100vh;height:100dvh;padding:24px max(20px,2.5vw) 0}#body{flex:1;height:auto;min-height:0}}
+</style>
+<main>
+<section class="stage">
+<h1>¿Cuánto cuesta tu tattoo?</h1>
+<div class="top"><button class="btn plain" id="flip"></button><button class="btn plain" id="open">Tarifas</button></div>
+<svg id="body" viewBox="20 8 260 580" role="img" aria-label="Cuerpo con el tatuaje en la zona elegida"></svg>
+</section>
+<style>
+.side{display:flex;flex-direction:column;min-height:100vh}
+#form{padding:24px max(16px,2.5vw);flex:1;max-width:760px}
+fieldset{border:0;margin:0 0 28px;padding:0}
+legend,.lg{font-weight:700;font-size:18px;padding:0;margin-bottom:10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative;cursor:pointer}
+.opts input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.opts span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 15px;border:2px solid var(--line);border-radius:99px;font-weight:600}
+.opts label:hover span{border-color:var(--ink)}
+.opts :checked+span{background:var(--yel);color:var(--dark);border-color:var(--dark)}
+.opts :focus-visible+span{outline:3px solid #e4221b;outline-offset:2px}
+.sty{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+.sty span{flex-direction:column;gap:4px;border-radius:14px;padding:8px 2px;font-size:14px;background:var(--card)}
+.sty svg{height:88px;width:60px;background:#fff1e6;border-radius:8px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+output{font-size:36px}.hint{color:var(--soft);margin:0}
+#cm{width:100%;height:44px;margin:0;accent-color:#e4221b;cursor:pointer}
+.bub{background:var(--card);border-radius:18px 18px 18px 4px;padding:14px 16px;margin:0;max-width:62ch}
+.bar{position:sticky;bottom:0;background:var(--dark);color:#fff;padding:14px max(16px,2.5vw);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.big{font-size:clamp(30px,4.6vw,46px);color:var(--yel);white-space:nowrap}
+.ses{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-weight:600}
+.ses i{width:11px;height:11px;border-radius:50%;border:2px solid var(--yel)}.ses i.f{background:var(--yel)}.ses b{margin-right:4px}
+</style>
+<div class="side">
+<div id="form">
+<fieldset><legend>Toca la zona en el cuerpo o elígela aquí</legend><div class="opts" id="fz"></div></fieldset>
+<fieldset><div class="row"><label class="lg" for="cm">Tamaño (lado más largo)</label><output id="cmo" for="cm"></output></div>
+<input type="range" id="cm" min="2" max="22" step="1"><div class="row"><p class="hint" id="ref"></p><p class="hint" id="max"></p></div></fieldset>
+<fieldset><legend>Color</legend><div class="opts" id="fc"></div></fieldset>
+<fieldset><legend>Estilo</legend><div class="opts sty" id="fs"></div></fieldset>
+<p class="lg" style="margin-top:0">Respuesta para el cliente</p><p class="bub" id="txt"></p>
+</div>
+<div class="bar"><div aria-live="polite"><div class="big" id="out"></div><div class="ses" id="ses"></div></div><button class="btn" id="copy">Copiar respuesta</button></div>
+</div>
+</main>
+<style>
+dialog{width:min(900px,calc(100vw - 24px));max-height:90vh;border:0;border-radius:18px;padding:24px 20px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#1c1026b3}
+dialog h2{font-size:34px}
+#rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:22px 28px;margin:16px 0}
+#rates h3{font-size:17px;margin:0 0 6px}
+#rates label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 0}
+#rates input{width:88px;flex:none;min-height:44px;padding:6px 8px;border:2px solid var(--line);border-radius:10px;background:transparent;text-align:right}
+#rates input:invalid{border-color:#e4221b}
+.acts{display:flex;flex-wrap:wrap;gap:10px}.acts .g{background:transparent;color:var(--ink);border-color:var(--line)}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Tarifas</h2>
+<p>Precio = horas del tamaño × zona × estilo × color × tarifa por hora, con el margen hacia abajo y hacia arriba. Un 1 no cambia nada; un 1,3 suma un 30 %. Los cambios se guardan solo en este navegador.</p>
+<div id="rates"></div>
+<div class="acts"><button class="btn" id="close">Listo</button><button class="btn g" id="reset">Restaurar valores iniciales</button></div></dialog>
+<script>
+{
+// ===== TARIFAS =====
+const BASE={
+ general:{'Tarifa por hora (S/)':150,'Precio mínimo (S/)':120,'Margen del rango (%)':15,'Horas por sesión':4,'A color (×)':1.25},
+ tamano:{'5 cm':.5,'10 cm':1.5,'15 cm':3,'25 cm':6,'40 cm':12},
+ zona:{'Antebrazo':1,'Brazo':1,'Hombro':1,'Pierna':1,'Espalda':1.1,'Pecho':1.15,'Abdomen':1.2,'Mano o dedos':1.2,'Pie o tobillo':1.2,'Cuello':1.25,'Costillas':1.3},
+ estilo:{'Lettering':.8,'Línea fina':.9,'Minimalista':.9,'Tradicional':1.1,'Blackwork':1.1,'Geométrico':1.2,'Acuarela':1.2,'Japonés':1.4,'Realismo':1.6}
+};
+const TIT={general:'General',tamano:'Horas según el tamaño',zona:'Zona (×)',estilo:'Estilo (×)'};
+// zona: [x, y, giro, tamaño máximo en cm]
+const POS={'Antebrazo':[238,267,-9,22],'Brazo':[224,186,-9,25],'Hombro':[212,134,0,12],'Pierna':[177,370,0,40],'Espalda':[150,180,0,45],'Pecho':[150,146,90,30],'Abdomen':[150,220,0,25],'Mano o dedos':[248,326,-9,10],'Pie o tobillo':[182,545,0,12],'Cuello':[150,97,90,10],'Costillas':[189,216,0,24]};
+const REF=[[3,'una moneda'],[6,'una caja de fósforos'],[10,'una tarjeta de crédito'],[17,'un celular'],[24,'una mano abierta'],[33,'una hoja A4'],[99,'un póster pequeño']];
+const KEY='tarifas-tatuaje-2',INK='#1c1026',$=i=>document.getElementById(i);
+const copia=()=>JSON.parse(JSON.stringify(BASE));
+
+function horas(t,cm){
+ const p=Object.entries(t.tamano).map(([k,v])=>[parseInt(k),v]);
+ if(cm<=p[0][0])return p[0][1];
+ let i=1;while(i<p.length-1&&cm>p[i][0])i++;
+ const [a,x]=p[i-1],[b,y]=p[i];return x+(y-x)*(cm-a)/(b-a);
+}
+function calcular(t,s){
+ const [hora,min,margen,porSesion,color]=Object.values(t.general);
+ const h=horas(t,s.cm)*t.zona[s.zona]*t.estilo[s.estilo]*(s.color==='Sí'?color:1);
+ const a=1-margen/100,b=1+margen/100,r=x=>Math.round(x*1e6)/1e6;
+ return {min:Math.max(min,Math.floor(r(h*a*hora/10))*10),max:Math.max(min,Math.ceil(r(h*b*hora/10))*10),
+  s1:Math.max(1,Math.ceil(r(h*a/porSesion))),s2:Math.max(1,Math.ceil(r(h*b/porSesion)))};
+}
+
+// ===== LA DAGA, en 9 estilos. Mide 100 de largo, centrada en 0,0 =====
+const H='M-7-12L7-12L5 30L0 50L-5 30Z',G='M-19-17Q0-10 19-17L19-11Q0-4-19-11Z',M='M-4-14V-39H4V-14Z',C='M0 26C-27 8-22-9-11-9C-4-9 0-3 0 1C0-3 4-9 11-9C22-9 27 8 0 26Z';
+const daga=(w,b,g,m,p)=>`<g stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"><path d="${H}" fill="${b}"/><path d="M0-8V42" fill="none"/><path d="${M}" fill="${m}"/><path d="${G}" fill="${g}"/><circle cy="-44" r="5.5" fill="${p}"/></g>`;
+function motivo(e,col,id){
+ const c=(a,b)=>col?a:b,n='none';
+ switch(e){
+ case'Lettering':return `<text transform="rotate(-90)" text-anchor="middle" y="11" font-family="New Rocker,Georgia,serif" font-size="38" textLength="98" lengthAdjust="spacingAndGlyphs" fill="${c('#c4161c',INK)}">Amor</text>`;
+ case'Línea fina':return daga(1.1,n,n,n,c('#e4221b',n));
+ case'Minimalista':return `<g fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"><path d="M0-48V48M-14-16H14"/><circle cy="-32" r="3" fill="${c('#e4221b',INK)}" stroke="none"/></g>`;
+ case'Tradicional':return daga(3,c('#7fd0d6','#d8d2d8'),c('#ffc21a','#8d828f'),c('#1f7a4d','#5a4e60'),c('#ffc21a','#8d828f'))+`<path d="${C}" fill="${c('#e4221b','#7b6f80')}" stroke="${INK}" stroke-width="3"/><path d="M-15 2Q-14-4-9-4" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`;
+ case'Blackwork':return `<g fill="${INK}"><path d="${H}"/><path d="${G}"/><path d="${M}"/><circle cy="-44" r="6"/></g><path d="M0-6V40" stroke="${c('#e4221b','#fff1e6')}" stroke-width="2"/><path d="M-4-34L4-29M-4-27L4-22" stroke="#fff1e6" stroke-width="2"/>`;
+ case'Geométrico':return `<g fill="none" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"><path d="M0-49L17-14L0 49L-17-14Z" fill="${c('#ffc21a88',n)}"/><path d="M0-49V49M-17-14H17M-17-14L0 8L17-14M0-49L-8-14L0 8L8-14Z"/><circle cy="-14" r="17"/><circle cy="-14" r="5" fill="${c('#e4221b',INK)}"/></g>`;
+ case'Acuarela':return `<g opacity=".75"><path d="M-6-30C-26-34-24-4-15 4C-28 16-12 34 2 24C20 34 26 12 14 2C26-12 14-34-6-30Z" fill="${c('#ff6f91','#b9b0bc')}"/><circle cx="11" cy="-20" r="11" fill="${c('#3fb6d9','#968b9b')}"/><circle cx="-9" cy="20" r="10" fill="${c('#ffc21a','#d5ced7')}"/><circle cx="17" cy="36" r="3" fill="${c('#3fb6d9','#968b9b')}"/></g>`+daga(1.4,n,n,n,n);
+ case'Japonés':return daga(2,c('#dfeaf2','#e4dfe5'),c('#e4221b','#6b5f70'),c('#1d3f8f',INK),c('#e4221b','#6b5f70'))+`<g fill="${c('#2b62c4','#a79cac')}" stroke="${INK}" stroke-width="2"><path d="M-20 34C-22 14-4 8-1 20C1 28-9 30-9 24C-14 30-4 38 4 32C8 20 21 20 20 34C16 44-14 46-20 34Z"/><path d="M-13 36Q0 42 14 35" fill="none" stroke="#fff"/></g>`;
+ case'Realismo':return `<defs><linearGradient id="${id}a"><stop stop-color="#3a3140"/><stop offset=".45" stop-color="${c('#eaf6ff','#fff')}"/><stop offset=".55" stop-color="${c('#5f7f96','#7b7180')}"/><stop offset="1" stop-color="#c9c3cc"/></linearGradient><linearGradient id="${id}b"><stop stop-color="${c('#5a2a08','#2a2230')}"/><stop offset=".4" stop-color="${c('#f7c765','#d2cbd4')}"/><stop offset="1" stop-color="${c('#7a3d0c','#3a3140')}"/></linearGradient></defs><path d="${H}" fill="url(#${id}a)"/><path d="${M}" fill="url(#${id}b)"/><path d="M-4-34L4-31M-4-28L4-25M-4-22L4-19" stroke="${INK}" stroke-width="1.5"/><path d="${G}" fill="url(#${id}b)"/><circle cy="-44" r="6" fill="url(#${id}b)"/><circle cx="-2" cy="-46" r="1.8" fill="#fff"/>`;
+ }
+}
+
+// ===== CUERPO =====
+const lado=`<ellipse class="z" data-z="Mano o dedos" cx="248" cy="326" rx="12" ry="19" transform="rotate(-9 248 326)"/><path class="z" data-z="Antebrazo" d="M218 233Q232 224 246 230L255 303Q247 311 237 306Z"/><path class="z" data-z="Brazo" d="M205 152Q219 142 233 150L244 224Q231 230 217 227Z"/>
+<path class="z" data-z="Pie o tobillo" d="M167 526H188L192 552Q205 568 196 574H170Q164 566 167 526Z"/><path class="z" data-z="Pierna" d="M154 308L203 298Q207 370 195 412Q200 470 189 522H167Q157 470 161 415Q152 370 154 308Z"/><path d="M165 412Q178 420 191 412" fill="none" stroke="${INK}" stroke-width="2" pointer-events="none"/>`;
+const hombro=`<path class="z" data-z="Hombro" d="M198 112Q228 112 234 146Q218 138 203 150Z"/>`;
+const dos=s=>s+`<g transform="matrix(-1 0 0 1 300 0)">${s}</g>`;
+function cuerpo(){
+ const f=!S.atras;
+ $('body').innerHTML=`<path class="z" data-z="Cuello" d="M134 76H166L168 104Q150 112 132 104Z"/><ellipse class="n" cx="150" cy="52" rx="28" ry="36"/>`+
+ (f?`<path class="s" d="M121 50Q118 12 150 13Q182 12 179 50Q172 30 150 32Q128 30 121 50Z"/><path d="M137 53h7M156 53h7M143 71q7 4 14 0" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`
+   :`<path class="s" d="M121 56Q118 12 150 13Q182 12 179 56Q172 80 150 80Q128 80 121 56Z"/>`)+
+ dos(lado)+
+ (f?`<path class="z" data-z="Pecho" d="M106 108Q150 118 194 108L202 150L198 176Q150 194 102 176L98 150Z"/>`+dos(`<path class="z" data-z="Costillas" d="M177 184Q190 182 198 176L193 262H177Z"/>`)+`<path class="z" data-z="Abdomen" d="M124 185Q150 190 176 185V262H124Z"/>`
+   :`<path class="z" data-z="Espalda" d="M106 108Q150 118 194 108L202 150L193 262H107L98 150Z"/><path d="M150 122V254" stroke="${INK}" stroke-width="1.5" opacity=".35" pointer-events="none"/>`)+
+ dos(hombro)+`<path class="s" d="M106 262H194L206 312L152 322L150 306L148 322L94 312Z"/><g id="tat"></g>`;
+}
+
+let T=copia();const S={zona:'Antebrazo',cm:14,estilo:'Tradicional',color:'Sí',atras:false};
+try{const g=JSON.parse(localStorage.getItem(KEY));if(g)for(const k in T)for(const n in T[k])if(Number.isFinite(g[k]?.[n]))T[k][n]=g[k][n]}catch{}
+const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(T))}catch{}};
+const num=n=>String(n).replace(/\B(?=(\d{3})+$)/g,',');
+
+function pinta(){
+ const [x,y,g,mx]=POS[S.zona];S.cm=Math.min(S.cm,mx);
+ $('cm').max=mx;$('cm').value=S.cm;$('cmo').textContent=S.cm+' cm';
+ $('ref').textContent='Como '+REF.find(r=>S.cm<=r[0])[1];$('max').textContent=`Máx. ${mx} cm`;
+ $('cm').setAttribute('aria-valuetext',S.cm+' centímetros');
+ $('flip').textContent=S.atras?'Ver de frente':'Ver de espaldas';
+ cuerpo();
+ document.querySelectorAll('#body .z').forEach(e=>e.classList.toggle('on',e.dataset.z===S.zona));
+ $('tat').innerHTML=(S.zona==='Espalda')===S.atras||!['Espalda','Pecho','Abdomen','Costillas'].includes(S.zona)?`<g transform="translate(${x} ${y}) rotate(${g}) scale(${S.cm*.034})">${motivo(S.estilo,S.color==='Sí','t')}</g>`:'';
+ document.querySelectorAll('#fs svg').forEach((e,i)=>e.innerHTML=motivo(Object.keys(T.estilo)[i],S.color==='Sí','s'+i));
+ document.querySelectorAll('#form input[type=radio]').forEach(e=>e.checked=S[e.name]===e.value);
+ const r=calcular(T,S),ig=r.min===r.max,ses=r.s1===r.s2?`${r.s1} ${r.s1===1?'sesión':'sesiones'}`:`${r.s1} a ${r.s2} sesiones`;
+ $('out').textContent=ig?`S/ ${num(r.min)}`:`S/ ${num(r.min)} a ${num(r.max)}`;
+ $('ses').innerHTML=`<b>${ses}</b>`+(r.s2<=12?Array.from({length:r.s2},(_,i)=>`<i${i<r.s1?' class="f"':''}></i>`).join(''):'');
+ $('txt').textContent=`¡Hola! Gracias por escribirnos. Para un tatuaje como el tuyo (zona: ${S.zona.toLowerCase()}; tamaño: unos ${S.cm} cm; estilo: ${S.estilo.toLowerCase()}; ${S.color==='Sí'?'a color':'en negro y gris'}), el precio orientativo es ${ig?`de S/ ${num(r.min)}`:`de S/ ${num(r.min)} a S/ ${num(r.max)}`}, en ${ses}. El precio final lo confirmamos al ver tu diseño.`;
+}
+function zona(z){S.zona=z;if(z==='Espalda')S.atras=true;else if(['Pecho','Abdomen','Costillas'].includes(z))S.atras=false;pinta()}
+const radios=(k,l,f)=>l.map(([v,t],i)=>`<label><input type="radio" id="${k}-${i}" name="${k}" value="${v}"><span>${f||''}${t}</span></label>`).join('');
+$('fz').innerHTML=radios('zona',Object.keys(T.zona).map(z=>[z,z]));
+$('fc').innerHTML=radios('color',[['No','Negro y gris'],['Sí','A color']]);
+$('fs').innerHTML=radios('estilo',Object.keys(T.estilo).map(z=>[z,z]),'<svg viewBox="-34 -54 68 108" aria-hidden="true"></svg>');
+const tarifas=()=>{$('rates').innerHTML=Object.keys(T).map(k=>`<div><h3>${TIT[k]}</h3>${Object.keys(T[k]).map((n,i)=>{const m=n.startsWith('Margen');
+ return `<label for="t-${k}-${i}">${n}<input id="t-${k}-${i}" data-k="${k}" data-n="${n}" type="number" inputmode="decimal" step="any" required min="${m?0:.05}"${m?' max="90"':''} value="${T[k][n]}"></label>`}).join('')}</div>`).join('')};
+
+$('form').addEventListener('change',e=>{const t=e.target;if(t.name==='zona')zona(t.value);else if(t.name){S[t.name]=t.value;pinta()}});
+$('cm').addEventListener('input',e=>{S.cm=+e.target.value;pinta()});
+$('body').addEventListener('click',e=>{const z=e.target.closest('[data-z]');if(z)zona(z.dataset.z)});
+$('flip').addEventListener('click',()=>{S.atras=!S.atras;pinta()});
+$('open').addEventListener('click',()=>{tarifas();$('dlg').showModal()});
+$('close').addEventListener('click',()=>$('dlg').close());
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg')){const r=$('dlg').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dlg').close()}});
+$('rates').addEventListener('input',e=>{const i=e.target;if(!i.validity.valid)return;T[i.dataset.k][i.dataset.n]=i.valueAsNumber;guardar();pinta()});
+$('reset').addEventListener('click',()=>{T=copia();guardar();tarifas();pinta()});
+let tm;$('copy').addEventListener('click',async()=>{const b=$('copy');
+ try{await navigator.clipboard.writeText($('txt').textContent);b.textContent='¡Copiado!'}catch{getSelection().selectAllChildren($('txt'));b.textContent='Seleccionado: cópialo'}
+ clearTimeout(tm);tm=setTimeout(()=>b.textContent='Copiar respuesta',2000)});
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({v2:S}));
+const inicio=d=>{if(d?.v2)Object.assign(S,d.v2);pinta()};
+hot?.ready?hot.ready(inicio):inicio(hot?.data);
+}
+</script>
+</body></html>
